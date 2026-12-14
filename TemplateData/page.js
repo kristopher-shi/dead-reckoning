@@ -2,8 +2,8 @@
 //
 //   loading  the painted plate; a hairline runs through the title as the build downloads, waking each
 //            letter it passes; then "Click to enter".
-//   enter    one click unlocks the sound, captures the mouse, gives the game the keyboard and dissolves the
-//            plate into the live title view underneath.
+//   enter    one click unlocks the sound, gives the game the keyboard and dissolves the plate into the
+//            live title. The mouse stays free for the corner controls, just as it does after a restart.
 //   Esc      while the mouse is captured the browser keeps Esc for itself: it only frees the cursor and
 //            the game never sees the key. So Esc works in two steps while the game holds the mouse:
 //            the first lets go of it, and the veil offers "Click to keep sailing / Esc to end the
@@ -165,15 +165,17 @@
     entered = true;
     body.classList.remove('ready');
     body.classList.add('entered');
-    capture();   // this click is also what lets the browser start the sound
+    canvas.style.cursor = 'none';  // Match the post-voyage sky. The corner keeps its own pointer.
+    canvas.focus();
+    updateVeil();
   }
   addEventListener('click', e => {
     if (e.target.closest('.corner, .notice a, .resume-back')) return;
     if (!entered) enter();
     else if (wantsMouse()) capture();
   });
-  // A key press is a gesture the browser accepts too: after a restart, Space at the title takes the
-  // mouse back. Only plain typing keys, so Esc and shortcuts (⌘-Tab, ⌘-R) never grab it.
+  // Space at either title captures the mouse. Only plain typing keys, so Esc and shortcuts
+  // (⌘-Tab, ⌘-R) never grab it.
   addEventListener('keydown', e => {
     if (e.target.closest?.('.corner')) return;
     if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -223,7 +225,8 @@
     }, 200);
   });
   $('.resume-back').addEventListener('click', e => { e.preventDefault(); canvas.focus(); queueEscape(); });
-  $('#fullscreen').addEventListener('click', () => {
+  $('#fullscreen').addEventListener('click', e => {
+    if (e.detail) e.currentTarget.blur();  // leave Space available after a mouse click
     ignoreFullscreenEscape = true;
     if (document.fullscreenElement) document.exitFullscreen();
     else {
