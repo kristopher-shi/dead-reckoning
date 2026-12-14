@@ -87,18 +87,20 @@ body.noticed .notice { opacity: 1; visibility: visible; pointer-events: auto; z-
 .veil-sailing .intro-only, .veil-restart .intro-only { display: none; }
 .veiled .resume { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s; }
 
-/* fullscreen (icon A): corner marks and the word, always shown while there's a cursor. A soft shade
-   keeps the white legible on the bright sky up there. */
-.corner { position: fixed; top: 22px; right: 22px; z-index: 2; display: flex; align-items: center; gap: 12px;
-          background: none; border: 0; padding: 6px; cursor: pointer; color: var(--ink); font: inherit;
+/* Project Notes and fullscreen share the same visibility while the cursor is free. */
+.corner { position: fixed; top: 22px; right: 22px; z-index: 2; display: flex; align-items: center; gap: 24px;
           filter: drop-shadow(0 0 6px rgba(70, 76, 80, .45)); transition: opacity .6s ease; }
-.corner span { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; opacity: .9;
-               transition: opacity .3s ease; }
-.corner svg { width: 18px; height: 18px; display: block; opacity: .9; transition: opacity .3s ease; }
-.corner:hover span, .corner:hover svg, .corner:focus-visible span { opacity: 1; }
+:is(.loading, .ready):not(.noticed) .corner { filter: drop-shadow(0 0 6px rgba(70, 76, 80, .6)); }
+.corner a, .corner button { display: flex; align-items: center; padding: 6px; background: none; border: 0;
+                           color: var(--ink); cursor: pointer; font: inherit; opacity: .9; transition: opacity .3s ease; }
+.corner .project-notes { gap: 6px; font-size: 11px; letter-spacing: .32em; text-transform: uppercase;
+                         text-decoration: none; white-space: nowrap; }
+.corner button svg { width: 18px; height: 18px; display: block; }
+.corner :is(a, button):is(:hover, :focus-visible) { opacity: 1; }
 .corner .exit-fs, .fullscreen .corner .enter-fs { display: none; }
 .fullscreen .corner .exit-fs { display: block; }
-.entered:not(.free) .corner { opacity: 0; pointer-events: none; }
+.entered:not(.free) .corner { opacity: 0; pointer-events: none; visibility: hidden;
+                              transition: opacity .6s ease, visibility 0s linear .6s; }
 
 .noscript { position: fixed; left: 0; right: 0; top: 62vh; text-align: center; font-size: 12px; letter-spacing: .28em;
             text-transform: uppercase; }
