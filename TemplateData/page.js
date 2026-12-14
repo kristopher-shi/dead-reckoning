@@ -175,6 +175,7 @@
   // A key press is a gesture the browser accepts too: after a restart, Space at the title takes the
   // mouse back. Only plain typing keys, so Esc and shortcuts (⌘-Tab, ⌘-R) never grab it.
   addEventListener('keydown', e => {
+    if (e.target.closest?.('.corner')) return;
     if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey) return;
     if (wantsMouse()) capture();
   }, true);
@@ -203,11 +204,15 @@
     }, 150);
   });
 
-  let ownFullscreenChange = false;
+  $('.project-notes').addEventListener('click', e => {
+    if (e.detail) e.currentTarget.blur();  // leave Space available on return to the title
+  });
+  let ignoreFullscreenEscape = false;
   document.addEventListener('fullscreenchange', () => {
     body.classList.toggle('fullscreen', !!document.fullscreenElement);
-    if (ownFullscreenChange) { ownFullscreenChange = false; return; }
-    if (document.fullscreenElement || !entered) return;
+    $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen');
+    if (ignoreFullscreenEscape) { ignoreFullscreenEscape = false; return; }
+    if (document.fullscreenElement || !entered || !inFront()) return;
     // Esc left fullscreen. If the same press also let go of the mouse (Firefox does both at once), that
     // was only the "let go"; otherwise it's the second Esc (or the ending's).
     const at = performance.now();
@@ -219,24 +224,29 @@
   });
   $('.resume-back').addEventListener('click', e => { e.preventDefault(); canvas.focus(); queueEscape(); });
   $('#fullscreen').addEventListener('click', () => {
-    ownFullscreenChange = true;
+    ignoreFullscreenEscape = true;
     if (document.fullscreenElement) document.exitFullscreen();
     else {
       const el = document.documentElement;
       const go = el.requestFullscreen || el.webkitRequestFullscreen;
       const p = go && go.call(el);
-      if (p && p.catch) p.catch(() => { ownFullscreenChange = false; });
+      if (p && p.catch) p.catch(() => { ignoreFullscreenEscape = false; });
     }
   });
 
   // ---- "Click to continue" ----------------------------------------------------------------------------
   function updateVeil() {
     const free = wantsMouse();
-    body.classList.toggle('free', free);   // the fullscreen corner shows while the game has no mouse
+    body.classList.toggle('free', free);   // show the corner controls while the mouse is free
     body.classList.toggle('veiled', free && letGo && document.visibilityState === 'visible');
     body.classList.toggle('veil-sailing', mode === MODE.sailing);
     body.classList.toggle('veil-restart', mode === MODE.intro && restarted);
   }
-  document.addEventListener('visibilitychange', updateVeil);
+  document.addEventListener('visibilitychange', () => {
+    // Opening Project Notes can exit fullscreen in the background. Chrome may defer the
+    // fullscreenchange event until the game tab is visible again. Don't count it as Esc.
+    if (body.classList.contains('fullscreen') && !document.fullscreenElement) ignoreFullscreenEscape = true;
+    updateVeil();
+  });
   addEventListener('focus', updateVeil);
 })();
